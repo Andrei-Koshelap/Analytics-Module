@@ -10,6 +10,7 @@ services:
       - application.logging.displayResponseContent=true
       - application.logging.printStackTrace=true
       - application.internalRequests.disabled=true
+      - ATTACHMENT_SERVICE_URL=http://attachment-service:8080
     volumes:
       - ./DSL/Ruuter:/DSL
       - ./constants.ini:/app/constants.ini
@@ -27,10 +28,11 @@ services:
     #      - users_db
     environment:
       - sqlms.datasources.[0].name=byk
-      # - sqlms.datasources.[0].jdbcUrl=jdbc:postgresql://users_db:5432/byk //For LocalDb Use
-      - sqlms.datasources.[0].jdbcUrl=jdbc:postgresql://171.22.247.13:5433/byk?sslmode=require
-      - sqlms.datasources.[0].username=byk
-      - sqlms.datasources.[0].password=2nH09n6Gly
+#       - sqlms.datasources.[0].jdbcUrl=jdbc:postgresql://users_db:5435/byk //For LocalDb Use
+#      - sqlms.datasources.[0].jdbcUrl=jdbc:postgresql://171.22.247.13:5433/byk?sslmode=require
+      - sqlms.datasources.[0].jdbcUrl=jdbc:postgresql://host.docker.internal:5434/byk
+      - sqlms.datasources.[0].username=postgres
+      - sqlms.datasources.[0].password=admin
       - logging.level.org.springframework.boot=INFO
     ports:
       - 8082:8082
@@ -39,19 +41,19 @@ services:
     networks:
       - bykstack
 
-  #  users_db:
-  #    container_name: users_db
-  #    image: postgres:14.1
-  #    environment:
-  #      - POSTGRES_USER=byk
-  #      - POSTGRES_PASSWORD=01234
-  #      - POSTGRES_DB=byk
-  #    ports:
-  #      - 5433:5432
-  #    volumes:
-  #      - ./data:/var/lib/postgresql/data
-  #    networks:
-  #      - bykstack
+#  users_db:
+#    container_name: users_db
+#    image: postgres:17.1
+#    environment:
+#      - POSTGRES_USER=postgres
+#      - POSTGRES_PASSWORD=admin
+#      - POSTGRES_DB=byk
+#    ports:
+#      - 5435:5435
+#    volumes:
+#      - ./data:/var/lib/postgresql/data
+#    networks:
+#      - bykstack
 
   gui_dev:
     container_name: gui_dev
@@ -135,8 +137,6 @@ services:
   tim:
     container_name: tim
     image: tim
-    depends_on:
-      - tim-postgresql
     environment:
       - SECURITY_ALLOWLIST_JWT=resql,tim,tim-postgresql,ruuter,data_mapper,gui_dev,127.0.0.1,::1
       - JWT_INTEGRATION_SIGNATURE_KEY_STORE_PASSWORD=defaultpassword
@@ -146,8 +146,8 @@ services:
       - bykstack
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    cpus: "0.5" # Example CPU limit
-    mem_limit: "512M" # Example memory limit
+    cpus: "0.5"
+    mem_limit: "512M"
 
   tim-postgresql:
     container_name: tim-postgresql

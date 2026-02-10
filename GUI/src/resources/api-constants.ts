@@ -142,3 +142,7 @@ export const getIdleChats = (): string => {
 export const getBykEndedChats = (): string => {
   return baseUrl + '/chats/byk-ended-count';
 };
+
+export const getTestDsl = (): string => {
+  return baseUrl + '/ehitis';
+};

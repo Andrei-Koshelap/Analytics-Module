@@ -7,7 +7,7 @@ import {
   deleteOpenDataSettings,
   deleteScheduledReport,
   downloadOpenDataXlsx,
-  getOpenDataDataset,
+  getOpenDataDataset, getTestDsl,
   openDataSettings,
   scheduledReports,
 } from '../resources/api-constants';
@@ -118,6 +118,29 @@ const ReportsPage = () => {
     }
   };
 
+  const postIntents = async () => {
+    if (!options) return;
+
+    setLoading(true);
+
+    try {
+      const result = await request<any, any>({
+        url: getTestDsl(), // api endpoint
+        method: Methods.post,
+        withCredentials: true,
+        data: {
+          cadastralId:'11235:11235:11235',
+          dataVector:'101110010100',
+        },
+      });
+
+      console.log('intents result:', result);
+    } catch (e) {
+      console.error('Error posting intents:', e);
+    } finally {
+      setLoading(false);
+    }
+  };
   const fetchSettings = async () => {
     const result: any = await request({ url: openDataSettings(), withCredentials: true });
     setApiSettings(result.response);
@@ -165,6 +188,12 @@ const ReportsPage = () => {
                 onClick={() => setDatasetCreationVisible(true)}
               >
                 {t('reports.create-new-dataset')}
+              </Button>
+              <Button
+                disabled={disabled}
+                onClick={() => postIntents()}
+              >
+                {t('reports.create-my-button')}
               </Button>
             </TooltipWrapper>
             <Button

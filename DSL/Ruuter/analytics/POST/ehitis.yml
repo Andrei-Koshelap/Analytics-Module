@@ -1,0 +1,118 @@
+declaration:
+  call: declare
+  version: 0.1
+  description: "CADASTRE/EHR: ehitiseAndmeteParing v1 via X-Road adapter"
+  method: post
+  accepts: json
+  returns: json
+  namespace: cadastre
+  allowlist:
+    body:
+      - field: cadastralId
+        type: string
+        description: "katastritunnus, e.g. 11235:..."
+      - field: dataVector
+        type: string
+        description: "Optional andmevektor"
+        default: "101110010100"
+
+extractRequestData:
+  assign:
+    cadastralId: ${incoming.body.cadastralId}
+    dataVector: ${incoming.body.dataVector || "101110010100"}
+    requestedAt: ${new Date().toISOString()}
+    correlationId: ${incoming.headers["x-correlation-id"] || incoming.headers["X-Correlation-Id"] || (new Date().getTime() + "-" + Math.random())}
+  next: callAdapter
+
+callAdapter:
+  call: http.post
+  args:
+    url: "[#ANALYTICS_RESQL]/add-attachment"
+    body:
+      filename: ${cadastralId}
+      content_type: ${cadastralId}
+      size: "5"
+      purpose: {dataVector}
+      status: ${correlationId}
+  result: adapterResult
+  next: computeStatus
+
+computeStatus:
+  assign:
+    httpStatus: ${adapterResult}
+    isOk: "true"
+  next: computeStatusText
+
+computeStatusText:
+  switch:
+    - condition: ${isOk}
+      next: setStatusOk
+  next: setStatusError
+
+setStatusOk:
+  assign:
+    statusText: "OK"
+  next: mapUnifiedResponse
+
+setStatusError:
+  assign:
+    statusText: "ERROR"
+  next: mapUnifiedResponse
+
+mapUnifiedResponse:
+  assign:
+    unified:
+      status: ${statusText}
+      source: "EHR_XROAD"
+      meta:
+        requestedAt: ${requestedAt}
+        correlationId: ${correlationId}
+        httpStatus: ${httpStatus}
+        xroadService:
+          serviceCode: "ehitiseAndmeteParing"
+          version: "v1"
+  next: mapUnifiedPayload
+
+mapUnifiedPayload:
+  switch:
+    - condition: ${isOk}
+      next: setUnifiedSuccessPayload
+  next: setUnifiedErrorPayload
+
+setUnifiedSuccessPayload:
+  assign:
+    unified:
+      data: ${adapterResult.response.body}
+      error: null
+  next: returnUnified
+
+setUnifiedErrorPayload:
+  switch:
+    - condition: ${adapterResult.response && adapterResult.response.body}
+      next: setUnifiedErrorPayloadWithBody
+  next: setUnifiedErrorPayloadNoBody
+
+setUnifiedErrorPayloadWithBody:
+  assign:
+    unified:
+      data: null
+      error:
+        code: "XROAD_ADAPTER_ERROR"
+        message: ${adapterResult.response.body.message || "X-Road adapter returned error"}
+        details: ${adapterResult.response.body}
+  next: returnUnified
+
+setUnifiedErrorPayloadNoBody:
+  assign:
+    unified:
+      data: null
+      error:
+        code: "XROAD_ADAPTER_ERROR"
+        message: "X-Road adapter returned error (no body)"
+        details: "N/A"
+  next: returnUnified
+
+
+returnUnified:
+  return: ${unified}
+  next: end
