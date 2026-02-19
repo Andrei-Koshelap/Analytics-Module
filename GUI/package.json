@@ -79,7 +79,7 @@
     "@babel/preset-env": "^7.20.2",
     "@types/file-saver": "^2.0.5",
     "@types/howler": "^2.2.11",
-    "@types/react-datepicker": "^4.8.0",
+    "@types/react-datepicker": "^7.0.0",
     "@types/sanitize-html": "^2.16.0",
     "@types/wicg-file-system-access": "^2023.10.5",
     "@vitejs/plugin-react": "^3.0.0",
