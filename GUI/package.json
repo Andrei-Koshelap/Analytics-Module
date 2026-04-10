@@ -84,7 +84,7 @@
     "@types/wicg-file-system-access": "^2023.10.5",
     "@vitejs/plugin-react": "^3.0.0",
     "prettier": "^3.3.3",
-    "vite": "^4.5.2",
+    "vite": "^8.0.8",
     "vite-plugin-env-compatible": "^1.1.1",
     "vite-plugin-svgr": "^2.4.0",
     "vite-tsconfig-paths": "^4.0.3"
